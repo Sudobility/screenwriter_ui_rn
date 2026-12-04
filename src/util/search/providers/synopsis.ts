@@ -11,16 +11,25 @@ interface SynopsisLoc {
   end: number;
 }
 
-type SceneLike = { id: unknown; synopsis: { plain: string }; headingText?: string };
+type SceneLike = {
+  id: unknown;
+  synopsis: { plain: string };
+  headingText?: string;
+};
 
 /**
  * Searches and edits scene synopses. Reveal navigates to the scene's synopsis surface via the injected nav
  * (the web reveals + highlights the Navigator row in the DOM; RN navigates only — in-field highlight is not
  * yet implemented for this surface).
  */
-export function createSynopsisProvider(host: ScriptEditorHost, nav: { showSynopsis?(sceneId: string): void }): SearchProvider {
-  const scenes = (): readonly SceneLike[] => host.model.scenes() as unknown as readonly SceneLike[];
-  const textOf = (sceneId: string): string => scenes().find((s) => String(s.id) === sceneId)?.synopsis.plain ?? '';
+export function createSynopsisProvider(
+  host: ScriptEditorHost,
+  nav: { showSynopsis?(sceneId: string): void }
+): SearchProvider {
+  const scenes = (): readonly SceneLike[] =>
+    host.model.scenes() as unknown as readonly SceneLike[];
+  const textOf = (sceneId: string): string =>
+    scenes().find(s => String(s.id) === sceneId)?.synopsis.plain ?? '';
 
   return {
     id: 'synopsis',
@@ -31,7 +40,14 @@ export function createSynopsisProvider(host: ScriptEditorHost, nav: { showSynops
         const sceneId = String(s.id);
         const label = `Synopsis${s.headingText ? ` · ${s.headingText}` : ''}`;
         for (const r of matchRanges(text, query, opts)) {
-          hits.push({ id: `synopsis:${sceneId}:${r.start}`, providerId: 'synopsis', order: [BAND, i, r.start], text: text.slice(r.start, r.end), surface: label, loc: { sceneId, start: r.start, end: r.end } as SynopsisLoc });
+          hits.push({
+            id: `synopsis:${sceneId}:${r.start}`,
+            providerId: 'synopsis',
+            order: [BAND, i, r.start],
+            text: text.slice(r.start, r.end),
+            surface: label,
+            loc: { sceneId, start: r.start, end: r.end } as SynopsisLoc,
+          });
         }
       });
       return hits;
@@ -44,18 +60,26 @@ export function createSynopsisProvider(host: ScriptEditorHost, nav: { showSynops
     replace(hit, replacement) {
       const loc = hit.loc as SynopsisLoc;
       const text = textOf(loc.sceneId);
-      return setSynopsis(host, loc.sceneId, text.slice(0, loc.start) + replacement + text.slice(loc.end));
+      return setSynopsis(
+        host,
+        loc.sceneId,
+        text.slice(0, loc.start) + replacement + text.slice(loc.end)
+      );
     },
     replaceAll(hits, replacement) {
       const byScene = new Map<string, SynopsisLoc[]>();
       for (const h of hits) {
         const loc = h.loc as SynopsisLoc;
-        (byScene.get(loc.sceneId) ?? byScene.set(loc.sceneId, []).get(loc.sceneId)!).push(loc);
+        (
+          byScene.get(loc.sceneId) ??
+          byScene.set(loc.sceneId, []).get(loc.sceneId)!
+        ).push(loc);
       }
       for (const [sceneId, locs] of byScene) {
         locs.sort((a, b) => b.start - a.start);
         let text = textOf(sceneId);
-        for (const loc of locs) text = text.slice(0, loc.start) + replacement + text.slice(loc.end);
+        for (const loc of locs)
+          text = text.slice(0, loc.start) + replacement + text.slice(loc.end);
         setSynopsis(host, sceneId, text);
       }
     },

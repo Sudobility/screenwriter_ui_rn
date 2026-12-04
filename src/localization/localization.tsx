@@ -62,7 +62,11 @@ export function LocalizationProvider({
   localizer: Localizer;
   children: ReactNode;
 }) {
-  return <LocalizationContext.Provider value={localizer}>{children}</LocalizationContext.Provider>;
+  return (
+    <LocalizationContext.Provider value={localizer}>
+      {children}
+    </LocalizationContext.Provider>
+  );
 }
 
 /**
@@ -73,7 +77,7 @@ export function useLocalization(): Localizer {
   const localizer = useContext(LocalizationContext);
   if (!localizer) {
     throw new Error(
-      'useLocalization must be used within a <LocalizationProvider>. The host app injects the localizer (see @sudobility/screenwriter_ui_rn).',
+      'useLocalization must be used within a <LocalizationProvider>. The host app injects the localizer (see @sudobility/screenwriter_ui_rn).'
     );
   }
   return localizer;

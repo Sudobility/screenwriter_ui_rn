@@ -44,7 +44,10 @@ export interface SearchProvider {
 }
 
 /** Lexicographic comparison of two global order vectors. */
-export function compareOrder(a: readonly number[], b: readonly number[]): number {
+export function compareOrder(
+  a: readonly number[],
+  b: readonly number[]
+): number {
   const n = Math.min(a.length, b.length);
   for (let i = 0; i < n; i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
   return a.length - b.length;

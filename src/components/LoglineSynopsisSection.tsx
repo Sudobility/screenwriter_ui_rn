@@ -24,7 +24,8 @@ export interface LoglineSynopsisLabels {
 
 const DEFAULT_LABELS: LoglineSynopsisLabels = {
   heading: 'Logline & synopsis',
-  blurb: 'Pitch material — logline, genre, synopsis and a short treatment — written from the whole script.',
+  blurb:
+    'Pitch material — logline, genre, synopsis and a short treatment — written from the whole script.',
   generate: 'Generate logline & synopsis',
   regenerate: 'Regenerate',
   writing: 'Writing…',
@@ -38,25 +39,52 @@ const DEFAULT_LABELS: LoglineSynopsisLabels = {
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   blurb: { fontSize: 12, color: '#525252' },
   status: { fontSize: 12, color: '#374151' },
-  result: { gap: 8, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#ffffff', borderRadius: 6, padding: 8 },
+  result: {
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+    borderRadius: 6,
+    padding: 8,
+  },
   fieldHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  fieldLabel: { fontSize: 10, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  fieldLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   copy: { fontSize: 10, color: '#737373', textDecorationLine: 'underline' },
   fieldText: { fontSize: 13, color: '#111827' },
   genre: { fontSize: 13, color: '#111827' },
   genreLabel: { fontWeight: '500' },
 });
 
-function Field({ label, text, onCopy, copyLabel }: { label: string; text: string; onCopy?: (t: string) => void; copyLabel: string }) {
+function Field({
+  label,
+  text,
+  onCopy,
+  copyLabel,
+}: {
+  label: string;
+  text: string;
+  onCopy?: (t: string) => void;
+  copyLabel: string;
+}) {
   return (
     <View testID={`ai-logline-${label.toLowerCase()}`}>
       <View style={styles.fieldHead}>
         <Text style={styles.fieldLabel}>{label}</Text>
         {onCopy ? (
-          <Pressable accessibilityRole="button" onPress={() => onCopy(text)}>
+          <Pressable accessibilityRole='button' onPress={() => onCopy(text)}>
             <Text style={styles.copy}>{copyLabel}</Text>
           </Pressable>
         ) : null}
@@ -99,7 +127,7 @@ export function LoglineSynopsisSection({
   };
 
   return (
-    <View style={styles.root} testID="ai-logline-section">
+    <View style={styles.root} testID='ai-logline-section'>
       <Text style={styles.heading}>{l.heading}</Text>
       <Text style={styles.blurb}>{l.blurb}</Text>
       <AiRunButton
@@ -108,25 +136,40 @@ export function LoglineSynopsisSection({
         busy={ai.busy}
         disabled={!ai.available}
         onPress={() => void generate()}
-        testID="ai-logline-button"
+        testID='ai-logline-button'
       />
       <AiNotices ai={ai} showTestBanner={false} />
       {message ? (
-        <Text style={styles.status} accessibilityRole="text">
+        <Text style={styles.status} accessibilityRole='text'>
           {message}
         </Text>
       ) : null}
       {result ? (
-        <View style={styles.result} testID="ai-logline-result">
-          <Field label={l.logline} text={result.logline} onCopy={onCopy} copyLabel={l.copy} />
+        <View style={styles.result} testID='ai-logline-result'>
+          <Field
+            label={l.logline}
+            text={result.logline}
+            onCopy={onCopy}
+            copyLabel={l.copy}
+          />
           {result.genre.length > 0 ? (
             <Text style={styles.genre}>
               <Text style={styles.genreLabel}>{l.genre}</Text>
               {result.genre.join(', ')}
             </Text>
           ) : null}
-          <Field label={l.synopsis} text={result.synopsis} onCopy={onCopy} copyLabel={l.copy} />
-          <Field label={l.treatment} text={result.treatment} onCopy={onCopy} copyLabel={l.copy} />
+          <Field
+            label={l.synopsis}
+            text={result.synopsis}
+            onCopy={onCopy}
+            copyLabel={l.copy}
+          />
+          <Field
+            label={l.treatment}
+            text={result.treatment}
+            onCopy={onCopy}
+            copyLabel={l.copy}
+          />
         </View>
       ) : null}
     </View>

@@ -1,5 +1,9 @@
 import type { CommandInvocation } from '@sudobility/writing_core';
-import { getSelectionStore, plainToYIndex, type ScriptEditorHost } from '@sudobility/writing_ui_rn';
+import {
+  getSelectionStore,
+  plainToYIndex,
+  type ScriptEditorHost,
+} from '@sudobility/writing_ui_rn';
 import { matchRanges } from '@sudobility/screenwriter_lib';
 import { afterMount } from '../highlight';
 import type { SearchHit, SearchProvider } from '../types';
@@ -15,15 +19,25 @@ interface ScriptLoc {
 }
 
 /** A `text.replaceRange` over one match, converting plain offsets to Y.Text indices (embeds count there). */
-function replaceCommand(host: ScriptEditorHost, loc: ScriptLoc, text: string): CommandInvocation {
+function replaceCommand(
+  host: ScriptEditorHost,
+  loc: ScriptLoc,
+  text: string
+): CommandInvocation {
   const v = host.model.element(loc.elementId as never);
-  const embeds = v ? v.text.embeds.map((e) => e.at) : [];
+  const embeds = v ? v.text.embeds.map(e => e.at) : [];
   return {
     id: 'text.replaceRange',
     params: {
       range: {
-        anchor: { elementId: loc.elementId, offset: plainToYIndex(embeds, loc.start) },
-        head: { elementId: loc.elementId, offset: plainToYIndex(embeds, loc.end) },
+        anchor: {
+          elementId: loc.elementId,
+          offset: plainToYIndex(embeds, loc.start),
+        },
+        head: {
+          elementId: loc.elementId,
+          offset: plainToYIndex(embeds, loc.end),
+        },
       },
       text,
     },
@@ -31,7 +45,10 @@ function replaceCommand(host: ScriptEditorHost, loc: ScriptLoc, text: string): C
 }
 
 /** Searches and edits the screenplay body (every element's text). Reveal reuses the editor's selection store. */
-export function createScriptProvider(host: ScriptEditorHost, nav: { showScript(): void }): SearchProvider {
+export function createScriptProvider(
+  host: ScriptEditorHost,
+  nav: { showScript(): void }
+): SearchProvider {
   return {
     id: 'script',
     find(query, opts): SearchHit[] {
@@ -41,7 +58,12 @@ export function createScriptProvider(host: ScriptEditorHost, nav: { showScript()
         const v = els[order]!;
         const plain = v.text.plain;
         for (const r of matchRanges(plain, query, opts)) {
-          const loc: ScriptLoc = { elementId: String(v.id), order, start: r.start, end: r.end };
+          const loc: ScriptLoc = {
+            elementId: String(v.id),
+            order,
+            start: r.start,
+            end: r.end,
+          };
           hits.push({
             id: `script:${loc.elementId}:${r.start}`,
             providerId: 'script',
@@ -60,14 +82,20 @@ export function createScriptProvider(host: ScriptEditorHost, nav: { showScript()
       afterMount(() => {
         const store = getSelectionStore(host);
         if (!store.reveal) return false; // editor not mounted yet
-        store.reveal({ elementId: loc.elementId, offset: loc.start }, { elementId: loc.elementId, offset: loc.end });
+        store.reveal(
+          { elementId: loc.elementId, offset: loc.start },
+          { elementId: loc.elementId, offset: loc.end }
+        );
         store.focusEditor?.();
         return true;
       });
     },
     canReplace: () => true,
     replace(hit, replacement) {
-      return host.execute([replaceCommand(host, hit.loc as ScriptLoc, replacement)], { kind: 'local-command', groupKey: 'find-replace' }).ok;
+      return host.execute(
+        [replaceCommand(host, hit.loc as ScriptLoc, replacement)],
+        { kind: 'local-command', groupKey: 'find-replace' }
+      ).ok;
     },
     replaceAll(hits, replacement) {
       // Right-to-left (descending start within each element) so each replacement leaves earlier offsets valid.
@@ -76,8 +104,14 @@ export function createScriptProvider(host: ScriptEditorHost, nav: { showScript()
         const lb = b.loc as ScriptLoc;
         return lb.order - la.order || lb.start - la.start;
       });
-      const cmds = ordered.map((h) => replaceCommand(host, h.loc as ScriptLoc, replacement));
-      if (cmds.length) host.execute(cmds, { kind: 'local-command', groupKey: 'find-replace-all' });
+      const cmds = ordered.map(h =>
+        replaceCommand(host, h.loc as ScriptLoc, replacement)
+      );
+      if (cmds.length)
+        host.execute(cmds, {
+          kind: 'local-command',
+          groupKey: 'find-replace-all',
+        });
     },
     cursor() {
       const sel = getSelectionStore(host).get();

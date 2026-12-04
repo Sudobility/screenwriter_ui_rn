@@ -3,7 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  btn: { borderWidth: 1, borderColor: '#d4d4d4', backgroundColor: '#ffffff', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  btn: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    backgroundColor: '#ffffff',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
   btnDisabled: { opacity: 0.4 },
   btnText: { fontSize: 13, color: '#111827' },
   error: { fontSize: 13, color: '#dc2626' },
@@ -56,7 +63,13 @@ export function ImageUploadButton({
   const isDisabled = disabled || busy;
   return (
     <View style={styles.row}>
-      <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={isDisabled} onPress={() => void pick()} style={[styles.btn, isDisabled ? styles.btnDisabled : null]}>
+      <Pressable
+        accessibilityRole='button'
+        accessibilityLabel={label}
+        disabled={isDisabled}
+        onPress={() => void pick()}
+        style={[styles.btn, isDisabled ? styles.btnDisabled : null]}
+      >
         <Text style={styles.btnText}>{busy ? busyLabel : label}</Text>
       </Pressable>
       {error ? <Text style={styles.error}>{error}</Text> : null}

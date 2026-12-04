@@ -1,4 +1,11 @@
-import { ScrollView, StyleSheet, Text, Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  Pressable,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 /** One selectable option. A bare string is shorthand for `{ value, label: value }`. */
 export type ChipOption = string | { value: string; label: string };
@@ -29,14 +36,23 @@ const styles = StyleSheet.create({
   labelSelected: { color: '#ffffff' },
 });
 
-const opt = (o: ChipOption) => (typeof o === 'string' ? { value: o, label: o } : o);
+const opt = (o: ChipOption) =>
+  typeof o === 'string' ? { value: o, label: o } : o;
 
 /**
  * A horizontal, scrollable row of option chips — the native stand-in for the web design-system `Select` used
  * across the AI panels. Touch-first (no dropdown), so every choice is one tap. Presentational: option labels are
  * pre-localized by the caller.
  */
-export function ChipSelect({ options, value, onChange, disabled, accessibilityLabel, testID, style }: ChipSelectProps) {
+export function ChipSelect({
+  options,
+  value,
+  onChange,
+  disabled,
+  accessibilityLabel,
+  testID,
+  style,
+}: ChipSelectProps) {
   return (
     <ScrollView
       horizontal
@@ -46,19 +62,27 @@ export function ChipSelect({ options, value, onChange, disabled, accessibilityLa
       testID={testID}
       style={style}
     >
-      {options.map((o) => {
+      {options.map(o => {
         const { value: v, label } = opt(o);
         const selected = v === value;
         return (
           <Pressable
             key={v}
-            accessibilityRole="button"
+            accessibilityRole='button'
             accessibilityState={{ selected, disabled: !!disabled }}
             disabled={disabled}
             onPress={() => onChange(v)}
-            style={[styles.chip, selected ? styles.chipSelected : null, disabled ? styles.chipDisabled : null]}
+            style={[
+              styles.chip,
+              selected ? styles.chipSelected : null,
+              disabled ? styles.chipDisabled : null,
+            ]}
           >
-            <Text style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Text>
+            <Text
+              style={[styles.label, selected ? styles.labelSelected : null]}
+            >
+              {label}
+            </Text>
           </Pressable>
         );
       })}

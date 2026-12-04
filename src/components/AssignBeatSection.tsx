@@ -30,9 +30,11 @@ export interface AssignBeatLabels {
 
 const DEFAULT_LABELS: AssignBeatLabels = {
   heading: 'Assign scenes to beats',
-  blurb: 'Let the AI assign each scene to the beat it best serves. A scene belongs to one beat.',
-  noBeats: 'No beats yet. Open the Beats page and add beats first, from a template or your own.',
-  available: (n) => `${n} beat${n === 1 ? '' : 's'} available.`,
+  blurb:
+    'Let the AI assign each scene to the beat it best serves. A scene belongs to one beat.',
+  noBeats:
+    'No beats yet. Open the Beats page and add beats first, from a template or your own.',
+  available: n => `${n} beat${n === 1 ? '' : 's'} available.`,
   scopeLabel: 'What to assign',
   scopeScene: 'Current scene',
   scopeScript: 'Every scene in the script',
@@ -40,8 +42,8 @@ const DEFAULT_LABELS: AssignBeatLabels = {
   runScript: 'Assign all scenes',
   assigning: 'Assigning…',
   noScene: 'Tap in the script to choose a scene.',
-  sceneLabel: (h) => `Scene: ${h || '(untitled scene)'}`,
-  assignedOne: (t) => `Assigned to “${t}”.`,
+  sceneLabel: h => `Scene: ${h || '(untitled scene)'}`,
+  assignedOne: t => `Assigned to “${t}”.`,
   noFit: 'No beat fit this scene.',
   assignedMany: (a, t) => `Assigned ${a} of ${t} scenes to beats.`,
   failed: 'Could not assign beats.',
@@ -49,9 +51,22 @@ const DEFAULT_LABELS: AssignBeatLabels = {
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   blurb: { fontSize: 12, color: '#525252' },
-  warn: { fontSize: 12, color: '#92400e', backgroundColor: '#fffbeb', borderWidth: 1, borderColor: '#fde68a', borderRadius: 6, padding: 8 },
+  warn: {
+    fontSize: 12,
+    color: '#92400e',
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fde68a',
+    borderRadius: 6,
+    padding: 8,
+  },
   label: { fontSize: 12, color: '#737373' },
   scene: { fontSize: 13, color: '#111827' },
   sceneMuted: { fontSize: 12, color: '#737373' },
@@ -78,7 +93,10 @@ export function AssignBeatSection({
   const ai = useAiActions();
   const [scope, setScope] = useState<'scene' | 'script'>('scene');
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,11 +112,11 @@ export function AssignBeatSection({
         const ok = await assignBeatToScene(ai, host, scene.id);
         if (ok) {
           const b = host.model.scene(scene.id as never)?.beatId;
-          const match = b ? beats.find((x) => x.id === String(b)) : null;
+          const match = b ? beats.find(x => x.id === String(b)) : null;
           setResult(match ? l.assignedOne(match.title) : l.noFit);
         }
       } else {
-        const scenes = host.model.scenes().map((s) => String(s.id));
+        const scenes = host.model.scenes().map(s => String(s.id));
         setProgress({ done: 0, total: scenes.length });
         let assigned = 0;
         for (let i = 0; i < scenes.length; i++) {
@@ -120,11 +138,11 @@ export function AssignBeatSection({
   const working = busy || ai.busy;
 
   return (
-    <View style={styles.root} testID="ai-assign-beat-section">
+    <View style={styles.root} testID='ai-assign-beat-section'>
       <Text style={styles.heading}>{l.heading}</Text>
       <Text style={styles.blurb}>{l.blurb}</Text>
       {beats.length === 0 ? (
-        <Text style={styles.warn} testID="ai-assign-beat-no-beats">
+        <Text style={styles.warn} testID='ai-assign-beat-no-beats'>
           {l.noBeats}
         </Text>
       ) : (
@@ -132,32 +150,44 @@ export function AssignBeatSection({
           <Text style={styles.label}>{l.available(beats.length)}</Text>
           <Text style={styles.label}>{l.scopeLabel}</Text>
           <ChipSelect
-            options={[{ value: 'scene', label: l.scopeScene }, { value: 'script', label: l.scopeScript }]}
+            options={[
+              { value: 'scene', label: l.scopeScene },
+              { value: 'script', label: l.scopeScript },
+            ]}
             value={scope}
-            onChange={(v) => setScope(v as 'scene' | 'script')}
+            onChange={v => setScope(v as 'scene' | 'script')}
             disabled={working}
             accessibilityLabel={l.scopeLabel}
-            testID="ai-assign-beat-scope"
+            testID='ai-assign-beat-scope'
           />
-          {scope === 'scene' ? <Text style={scene ? styles.scene : styles.sceneMuted}>{scene ? l.sceneLabel(scene.heading) : l.noScene}</Text> : null}
+          {scope === 'scene' ? (
+            <Text style={scene ? styles.scene : styles.sceneMuted}>
+              {scene ? l.sceneLabel(scene.heading) : l.noScene}
+            </Text>
+          ) : null}
           <AiRunButton
             label={scope === 'scene' ? l.runScene : l.runScript}
             busyLabel={l.assigning}
             busy={working}
             disabled={!ai.available || (scope === 'scene' && !scene)}
             onPress={() => void run()}
-            testID="ai-assign-beat-run"
+            testID='ai-assign-beat-run'
           />
-          {progress ? <Text style={styles.progress} testID="ai-assign-beat-progress">{`${progress.done} / ${progress.total} scenes…`}</Text> : null}
+          {progress ? (
+            <Text
+              style={styles.progress}
+              testID='ai-assign-beat-progress'
+            >{`${progress.done} / ${progress.total} scenes…`}</Text>
+          ) : null}
           {result ? (
-            <Text style={styles.result} testID="ai-assign-beat-result">
+            <Text style={styles.result} testID='ai-assign-beat-result'>
               {result}
             </Text>
           ) : null}
         </>
       )}
       {error ? (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text style={styles.error} accessibilityRole='alert'>
           {error}
         </Text>
       ) : null}

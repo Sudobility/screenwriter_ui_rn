@@ -33,7 +33,7 @@ export function WordDiff({ before, after, side }: WordDiffProps) {
           <Text key={i} style={styles.add}>
             {p.text}
           </Text>
-        ) : null,
+        ) : null
       )}
     </Text>
   );

@@ -76,7 +76,11 @@ export function PanelFrame({
   children,
 }: PanelFrameProps) {
   return (
-    <View style={styles.root} testID={testID} accessibilityLabel={accessibilityLabel ?? title}>
+    <View
+      style={styles.root}
+      testID={testID}
+      accessibilityLabel={accessibilityLabel ?? title}
+    >
       <View style={styles.bar}>
         <View style={styles.titles}>
           <Text style={styles.title} numberOfLines={1}>
@@ -89,18 +93,31 @@ export function PanelFrame({
           ) : null}
         </View>
         <Pressable
-          accessibilityRole="button"
+          accessibilityRole='button'
           accessibilityLabel={closeLabel}
-          testID="panel-close"
+          testID='panel-close'
           onPress={onClose}
-          style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
+          style={({ pressed }) => [
+            styles.close,
+            pressed ? styles.closePressed : null,
+          ]}
         >
-          <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth={1.5}>
-            <Path d={X_PATH} strokeLinecap="round" strokeLinejoin="round" />
+          <Svg
+            width={20}
+            height={20}
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke='#6b7280'
+            strokeWidth={1.5}
+          >
+            <Path d={X_PATH} strokeLinecap='round' strokeLinejoin='round' />
           </Svg>
         </Pressable>
       </View>
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.body, bodyStyle]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.body, bodyStyle]}
+      >
         {children}
       </ScrollView>
     </View>

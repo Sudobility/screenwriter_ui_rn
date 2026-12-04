@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FormModal } from '@sudobility/components-rn';
-import { useImportExport, type ImportOutcome } from '@sudobility/screenwriter_lib';
+import {
+  useImportExport,
+  type ImportOutcome,
+} from '@sudobility/screenwriter_lib';
 import { ConversionReportView } from './ConversionReportView';
 import type { DescribeError } from './ExportMenu';
 
@@ -12,15 +15,31 @@ export interface PickedFile {
 }
 export type PickTextFile = () => Promise<PickedFile | null>;
 
-const defaultDescribe: DescribeError = (e) => ({ message: e instanceof Error ? e.message : String(e) });
+const defaultDescribe: DescribeError = e => ({
+  message: e instanceof Error ? e.message : String(e),
+});
 
 const styles = StyleSheet.create({
   root: { gap: 12 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  button: { borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#ffffff' },
+  button: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#ffffff',
+  },
   buttonText: { fontSize: 13, color: '#111827' },
   hint: { fontSize: 12, color: '#9ca3af' },
-  errorBox: { borderWidth: 1, borderColor: '#fca5a5', backgroundColor: '#fef2f2', borderRadius: 6, padding: 12, gap: 4 },
+  errorBox: {
+    borderWidth: 1,
+    borderColor: '#fca5a5',
+    backgroundColor: '#fef2f2',
+    borderRadius: 6,
+    padding: 12,
+    gap: 4,
+  },
   errorText: { fontSize: 13, color: '#7f1d1d' },
   issue: { fontSize: 12, color: '#7f1d1d' },
   dismiss: { fontSize: 12, color: '#2563eb', textDecorationLine: 'underline' },
@@ -54,21 +73,31 @@ export function ImportScript({
     const file = await pickTextFile();
     if (!file) return;
     setResult(null);
-    const out = await importScript(projectId, { filename: file.name, bytes: file.bytes });
+    const out = await importScript(projectId, {
+      filename: file.name,
+      bytes: file.bytes,
+    });
     if (out) setResult(out);
   };
 
   const err = error ? describeError(error) : null;
 
   return (
-    <View style={styles.root} testID="import-dropzone">
+    <View style={styles.root} testID='import-dropzone'>
       <View style={styles.bar}>
-        <Pressable style={styles.button} testID="import-button" disabled={importing} onPress={() => void run()}>
-          <Text style={styles.buttonText}>{importing ? 'Importing…' : 'Import script'}</Text>
+        <Pressable
+          style={styles.button}
+          testID='import-button'
+          disabled={importing}
+          onPress={() => void run()}
+        >
+          <Text style={styles.buttonText}>
+            {importing ? 'Importing…' : 'Import script'}
+          </Text>
         </Pressable>
       </View>
       {err ? (
-        <View style={styles.errorBox} testID="import-error">
+        <View style={styles.errorBox} testID='import-error'>
           <Text style={styles.errorText}>{err.message}</Text>
           {(err.issues ?? []).map((i, k) => (
             <Text key={k} style={styles.issue}>
@@ -83,11 +112,22 @@ export function ImportScript({
       {children}
       <FormModal
         visible={!!result}
-        title="Import results"
+        title='Import results'
         onClose={() => setResult(null)}
         actions={[
-          { label: 'Stay here', onPress: () => setResult(null), variant: 'ghost' },
-          ...(result ? [{ label: 'Open document', onPress: () => onOpenDocument(result.document.id) }] : []),
+          {
+            label: 'Stay here',
+            onPress: () => setResult(null),
+            variant: 'ghost',
+          },
+          ...(result
+            ? [
+                {
+                  label: 'Open document',
+                  onPress: () => onOpenDocument(result.document.id),
+                },
+              ]
+            : []),
         ]}
       >
         {result ? (

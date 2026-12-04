@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ScriptEditorHost } from '@sudobility/writing_ui_rn';
-import { describeFix, findFormatIssues, fixFormatting } from '@sudobility/screenwriter_lib';
+import {
+  describeFix,
+  findFormatIssues,
+  fixFormatting,
+} from '@sudobility/screenwriter_lib';
 import { useModelTick } from '../hooks/useModelTick';
 import { IconButton } from './IconButton';
 import { WrenchScrewdriverIcon } from '../icons';
@@ -21,15 +25,38 @@ export interface FixFormattingButtonProps {
 
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  textBtn: { borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 4, paddingHorizontal: 12, paddingVertical: 4 },
+  textBtn: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
   textBtnDisabled: { opacity: 0.4 },
   textBtnLabel: { fontSize: 14, color: '#111827' },
-  badge: { minWidth: 16, height: 16, paddingHorizontal: 4, borderRadius: 8, backgroundColor: '#f59e0b', alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#ffffff', fontSize: 10, lineHeight: 16, textAlign: 'center' },
+  badge: {
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: '#f59e0b',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#ffffff',
+    fontSize: 10,
+    lineHeight: 16,
+    textAlign: 'center',
+  },
   done: { fontSize: 12, color: '#525252' },
 });
 
-export function FixFormattingButton({ host, iconOnly, label = 'Fix formatting' }: FixFormattingButtonProps) {
+export function FixFormattingButton({
+  host,
+  iconOnly,
+  label = 'Fix formatting',
+}: FixFormattingButtonProps) {
   useModelTick(host);
   const [done, setDone] = useState<string | null>(null);
   useEffect(() => {
@@ -51,20 +78,22 @@ export function FixFormattingButton({ host, iconOnly, label = 'Fix formatting' }
           label={fullLabel}
           disabled={total === 0}
           onPress={run}
-          testID="fix-formatting"
-          badge={total > 0 ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{total}</Text>
-            </View>
-          ) : undefined}
+          testID='fix-formatting'
+          badge={
+            total > 0 ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{total}</Text>
+              </View>
+            ) : undefined
+          }
         />
       ) : (
         <Pressable
-          accessibilityRole="button"
+          accessibilityRole='button'
           accessibilityLabel={fullLabel}
           accessibilityState={{ disabled: total === 0 }}
           disabled={total === 0}
-          testID="fix-formatting"
+          testID='fix-formatting'
           onPress={run}
           style={[styles.textBtn, total === 0 ? styles.textBtnDisabled : null]}
         >
@@ -72,7 +101,11 @@ export function FixFormattingButton({ host, iconOnly, label = 'Fix formatting' }
         </Pressable>
       )}
       {done ? (
-        <Text style={styles.done} accessibilityRole="text" testID="fix-formatting-done">
+        <Text
+          style={styles.done}
+          accessibilityRole='text'
+          testID='fix-formatting-done'
+        >
           {done}
         </Text>
       ) : null}

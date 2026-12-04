@@ -21,8 +21,18 @@ const CreditPaywallContext = createContext<CreditPaywallContextValue>({
 });
 
 /** The app supplies the concrete openers (its own store/paywall UI lives in the app shell). */
-export function CreditPaywallProvider({ value, children }: { value: CreditPaywallContextValue; children: ReactNode }) {
-  return <CreditPaywallContext.Provider value={value}>{children}</CreditPaywallContext.Provider>;
+export function CreditPaywallProvider({
+  value,
+  children,
+}: {
+  value: CreditPaywallContextValue;
+  children: ReactNode;
+}) {
+  return (
+    <CreditPaywallContext.Provider value={value}>
+      {children}
+    </CreditPaywallContext.Provider>
+  );
 }
 
 export function useCreditPaywall(): CreditPaywallContextValue {

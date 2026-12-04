@@ -17,12 +17,13 @@ export interface ConversionReportLabels {
 }
 
 const DEFAULT_LABELS: ConversionReportLabels = {
-  lost: (n) => `${n} lost`,
-  warnings: (n) => `${n} warnings`,
-  notes: (n) => `${n} notes`,
-  errors: (n) => `${n} errors`,
+  lost: n => `${n} lost`,
+  warnings: n => `${n} warnings`,
+  notes: n => `${n} notes`,
+  errors: n => `${n} errors`,
   stats: (e, s) => ` (${e} elements, ${s} scenes)`,
-  lossBanner: 'Some features did not survive this conversion. Review the list below.',
+  lossBanner:
+    'Some features did not survive this conversion. Review the list below.',
   clean: 'Nothing to report: the conversion was clean.',
   groupErrors: 'Errors',
   groupLoss: 'Lost (did not survive the conversion)',
@@ -34,7 +35,12 @@ type Severity = 'error' | 'loss' | 'warn' | 'info';
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  summary: { fontSize: 14, color: '#374151', flexDirection: 'row', flexWrap: 'wrap' },
+  summary: {
+    fontSize: 14,
+    color: '#374151',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
   summaryText: { fontSize: 14, color: '#374151' },
   lossStrong: { fontWeight: '600', color: '#b91c1c' },
   warnStrong: { fontWeight: '600', color: '#b45309' },
@@ -58,7 +64,13 @@ const TONE: Record<Severity, { border: string; bg: string; text: string }> = {
  * Conversion report grouped by severity, with counts. Lost features are the loudest thing in it.
  * Native mirror of the web `ConversionReportView`; copy injectable via `labels`.
  */
-export function ConversionReportView({ report, labels }: { report: ConversionReport; labels?: Partial<ConversionReportLabels> }) {
+export function ConversionReportView({
+  report,
+  labels,
+}: {
+  report: ConversionReport;
+  labels?: Partial<ConversionReportLabels>;
+}) {
   const l = { ...DEFAULT_LABELS, ...labels };
   const s = report.summary;
   const lossy = s.loss + s.error > 0;
@@ -69,36 +81,62 @@ export function ConversionReportView({ report, labels }: { report: ConversionRep
     { severity: 'info', title: l.groupInfo },
   ];
   return (
-    <View style={styles.root} testID="conversion-report">
-      <Text style={styles.summaryText} testID="report-summary">
-        <Text style={s.loss > 0 ? styles.lossStrong : undefined}>{l.lost(s.loss)}</Text>
+    <View style={styles.root} testID='conversion-report'>
+      <Text style={styles.summaryText} testID='report-summary'>
+        <Text style={s.loss > 0 ? styles.lossStrong : undefined}>
+          {l.lost(s.loss)}
+        </Text>
         {' - '}
-        <Text style={s.warn > 0 ? styles.warnStrong : undefined}>{l.warnings(s.warn)}</Text>
+        <Text style={s.warn > 0 ? styles.warnStrong : undefined}>
+          {l.warnings(s.warn)}
+        </Text>
         {' - '}
         {l.notes(s.info)}
-        {s.error > 0 ? <Text style={styles.lossStrong}> - {l.errors(s.error)}</Text> : null}
-        <Text style={styles.statsText}>{l.stats(report.stats.elements, report.stats.scenes)}</Text>
+        {s.error > 0 ? (
+          <Text style={styles.lossStrong}> - {l.errors(s.error)}</Text>
+        ) : null}
+        <Text style={styles.statsText}>
+          {l.stats(report.stats.elements, report.stats.scenes)}
+        </Text>
       </Text>
       {lossy ? (
-        <Text style={styles.banner} accessibilityRole="alert" testID="loss-banner">
+        <Text
+          style={styles.banner}
+          accessibilityRole='alert'
+          testID='loss-banner'
+        >
           {l.lossBanner}
         </Text>
       ) : null}
-      {report.diagnostics.length === 0 ? <Text style={styles.cleanText}>{l.clean}</Text> : null}
-      {groups.map((g) => {
-        const items = report.diagnostics.filter((d) => d.severity === g.severity);
+      {report.diagnostics.length === 0 ? (
+        <Text style={styles.cleanText}>{l.clean}</Text>
+      ) : null}
+      {groups.map(g => {
+        const items = report.diagnostics.filter(d => d.severity === g.severity);
         if (items.length === 0) return null;
         const tone = TONE[g.severity];
         return (
-          <View key={g.severity} style={[styles.group, { borderColor: tone.border, backgroundColor: tone.bg }]} testID={`report-${g.severity}`}>
+          <View
+            key={g.severity}
+            style={[
+              styles.group,
+              { borderColor: tone.border, backgroundColor: tone.bg },
+            ]}
+            testID={`report-${g.severity}`}
+          >
             <Text style={[styles.groupTitle, { color: tone.text }]}>
               {g.title} ({items.length})
             </Text>
             {items.map((d, i) => (
-              <Text key={`${d.code}-${i}`} style={[styles.item, { color: tone.text }]}>
+              <Text
+                key={`${d.code}-${i}`}
+                style={[styles.item, { color: tone.text }]}
+              >
                 {'• '}
                 {d.message}
-                {d.count > 1 ? <Text style={styles.dim}> (x{d.count})</Text> : null}
+                {d.count > 1 ? (
+                  <Text style={styles.dim}> (x{d.count})</Text>
+                ) : null}
                 <Text style={styles.dim}> [{d.feature}]</Text>
               </Text>
             ))}

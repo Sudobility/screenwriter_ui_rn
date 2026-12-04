@@ -26,7 +26,8 @@ export interface TensionCurveLabels {
 
 const DEFAULT_LABELS: TensionCurveLabels = {
   heading: 'Tension curve',
-  blurb: 'A per-scene dramatic-intensity graph. Tap a point to jump to that scene.',
+  blurb:
+    'A per-scene dramatic-intensity graph. Tap a point to jump to that scene.',
   run: 'Plot tension curve',
   rescore: 'Rescore',
   busy: 'Scoring scenes…',
@@ -37,10 +38,22 @@ const DEFAULT_LABELS: TensionCurveLabels = {
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   blurb: { fontSize: 12, color: '#525252' },
   msg: { fontSize: 12, color: '#374151' },
-  result: { gap: 8, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#ffffff', borderRadius: 6, padding: 8 },
+  result: {
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+    borderRadius: 6,
+    padding: 8,
+  },
   sagsHead: { fontSize: 11, fontWeight: '500', color: '#374151' },
   sagRow: { flexDirection: 'row', flexWrap: 'wrap' },
   sagLink: { fontSize: 11, color: '#111827', textDecorationLine: 'underline' },
@@ -67,7 +80,13 @@ export function TensionCurveSection({
   const [message, setMessage] = useState<string | null>(null);
 
   const scenes = host.model.scenes();
-  const headingOf = useMemo(() => new Map(scenes.map((s) => [String(s.id), s.headingText || 'Untitled scene'])), [scenes]);
+  const headingOf = useMemo(
+    () =>
+      new Map(
+        scenes.map(s => [String(s.id), s.headingText || 'Untitled scene'])
+      ),
+    [scenes]
+  );
 
   const run = async () => {
     setMessage(null);
@@ -84,8 +103,10 @@ export function TensionCurveSection({
 
   const points = useMemo(() => {
     if (!result) return [];
-    const byId = new Map(result.scenes.map((s) => [s.sceneId, s]));
-    const ordered = scenes.map((s) => ({ sceneId: String(s.id), scored: byId.get(String(s.id)) })).filter((p) => p.scored);
+    const byId = new Map(result.scenes.map(s => [s.sceneId, s]));
+    const ordered = scenes
+      .map(s => ({ sceneId: String(s.id), scored: byId.get(String(s.id)) }))
+      .filter(p => p.scored);
     const n = ordered.length;
     const innerW = W - PAD.left - PAD.right;
     const innerH = H - PAD.top - PAD.bottom;
@@ -98,28 +119,55 @@ export function TensionCurveSection({
     }));
   }, [result, scenes]);
 
-  const sags = points.filter((p) => p.intensity <= 2);
+  const sags = points.filter(p => p.intensity <= 2);
 
   return (
-    <View style={styles.root} testID="ai-tension-section">
+    <View style={styles.root} testID='ai-tension-section'>
       <Text style={styles.heading}>{l.heading}</Text>
       <Text style={styles.blurb}>{l.blurb}</Text>
-      <AiRunButton label={result ? l.rescore : l.run} busyLabel={l.busy} busy={ai.busy} disabled={!ai.available} onPress={() => void run()} testID="ai-tension-button" />
+      <AiRunButton
+        label={result ? l.rescore : l.run}
+        busyLabel={l.busy}
+        busy={ai.busy}
+        disabled={!ai.available}
+        onPress={() => void run()}
+        testID='ai-tension-button'
+      />
       <AiNotices ai={ai} showTestBanner={false} />
       {message ? (
-        <Text style={styles.msg} accessibilityRole="text">
+        <Text style={styles.msg} accessibilityRole='text'>
           {message}
         </Text>
       ) : null}
       {points.length > 0 ? (
-        <View style={styles.result} testID="ai-tension-result">
-          <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} accessibilityLabel="Tension curve">
-            {[1, 2, 3, 4, 5].map((lvl) => {
+        <View style={styles.result} testID='ai-tension-result'>
+          <Svg
+            width='100%'
+            height={H}
+            viewBox={`0 0 ${W} ${H}`}
+            accessibilityLabel='Tension curve'
+          >
+            {[1, 2, 3, 4, 5].map(lvl => {
               const y = PAD.top + ((5 - lvl) / 4) * (H - PAD.top - PAD.bottom);
-              return <Line key={lvl} x1={PAD.left} y1={y} x2={W - PAD.right} y2={y} stroke="#eee" strokeWidth={1} />;
+              return (
+                <Line
+                  key={lvl}
+                  x1={PAD.left}
+                  y1={y}
+                  x2={W - PAD.right}
+                  y2={y}
+                  stroke='#eee'
+                  strokeWidth={1}
+                />
+              );
             })}
-            <Polyline fill="none" stroke="#6366f1" strokeWidth={1.5} points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
-            {points.map((p) => (
+            <Polyline
+              fill='none'
+              stroke='#6366f1'
+              strokeWidth={1.5}
+              points={points.map(p => `${p.x},${p.y}`).join(' ')}
+            />
+            {points.map(p => (
               <Circle
                 key={p.sceneId}
                 cx={p.x}
@@ -134,12 +182,20 @@ export function TensionCurveSection({
           {sags.length > 0 ? (
             <View>
               <Text style={styles.sagsHead}>{l.lowTension}</Text>
-              {sags.map((p) => (
+              {sags.map(p => (
                 <View key={p.sceneId} style={styles.sagRow}>
-                  <Pressable accessibilityRole="button" testID="ai-tension-sag" onPress={() => onJumpTo(p.sceneId)}>
-                    <Text style={styles.sagLink}>{`${headingOf.get(p.sceneId)} (${p.intensity})`}</Text>
+                  <Pressable
+                    accessibilityRole='button'
+                    testID='ai-tension-sag'
+                    onPress={() => onJumpTo(p.sceneId)}
+                  >
+                    <Text
+                      style={styles.sagLink}
+                    >{`${headingOf.get(p.sceneId)} (${p.intensity})`}</Text>
                   </Pressable>
-                  {p.note ? <Text style={styles.sagNote}>{` — ${p.note}`}</Text> : null}
+                  {p.note ? (
+                    <Text style={styles.sagNote}>{` — ${p.note}`}</Text>
+                  ) : null}
                 </View>
               ))}
             </View>

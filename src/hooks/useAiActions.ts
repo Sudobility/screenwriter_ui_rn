@@ -1,4 +1,7 @@
-import { useAiActions as useAiActionsImpl, type AiActions } from '@sudobility/screenwriter_lib';
+import {
+  useAiActions as useAiActionsImpl,
+  type AiActions,
+} from '@sudobility/screenwriter_lib';
 import { useCreditPaywall } from '../features/credits/CreditPaywall';
 
 // The shared AI-action engine (availability, consent gate, busy/error, credit balance, run) lives in

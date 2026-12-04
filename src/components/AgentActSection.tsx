@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScriptEditorHost } from '@sudobility/writing_ui_rn';
-import type { AgentActResult, AgentOperation } from '@sudobility/screenwriter_types';
+import type {
+  AgentActResult,
+  AgentOperation,
+} from '@sudobility/screenwriter_types';
 import { runAgentAct, applyAgentOperation } from '@sudobility/screenwriter_lib';
 import { useAiActions } from '../hooks/useAiActions';
 import { AiNotices } from './AiNotices';
@@ -24,7 +27,8 @@ export interface AgentActLabels {
 
 const DEFAULT_LABELS: AgentActLabels = {
   heading: 'Ask the AI to act',
-  blurb: 'Describe a change (“flag the slow scenes”, “rename Quinn to Quinlan”). The AI proposes steps; nothing happens until you apply each one.',
+  blurb:
+    'Describe a change (“flag the slow scenes”, “rename Quinn to Quinlan”). The AI proposes steps; nothing happens until you apply each one.',
   placeholder: 'What should the AI do?',
   propose: 'Propose',
   apply: 'Apply',
@@ -33,17 +37,52 @@ const DEFAULT_LABELS: AgentActLabels = {
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   blurb: { fontSize: 12, color: '#525252' },
   inputRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  input: { flex: 1, borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 6, fontSize: 12, color: '#111827' },
-  result: { gap: 8, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#ffffff', borderRadius: 6, padding: 8 },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    fontSize: 12,
+    color: '#111827',
+  },
+  result: {
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+    borderRadius: 6,
+    padding: 8,
+  },
   message: { fontSize: 12, color: '#374151' },
-  op: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#fafafa', borderRadius: 4, padding: 6 },
+  op: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: '#fafafa',
+    borderRadius: 4,
+    padding: 6,
+  },
   opText: { flex: 1, fontSize: 12, color: '#262626' },
   opDone: { color: '#737373' },
   empty: { fontSize: 12, color: '#737373' },
-  applyBtn: { borderWidth: 1, borderColor: '#d4d4d4', backgroundColor: '#ffffff', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4 },
+  applyBtn: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    backgroundColor: '#ffffff',
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   applyText: { fontSize: 12, color: '#111827' },
   applyDisabled: { opacity: 0.4 },
 });
@@ -68,7 +107,15 @@ export function AgentActSection({
   const [result, setResult] = useState<AgentActResult | null>(null);
   const [done, setDone] = useState<Record<number, string>>({});
 
-  const headingOf = useMemo(() => new Map(host.model.scenes().map((s) => [String(s.id), s.headingText || 'a scene'])), [host, result]);
+  const headingOf = useMemo(
+    () =>
+      new Map(
+        host.model.scenes().map(s => [String(s.id), s.headingText || 'a scene'])
+      ),
+    // `result` triggers a refresh of the heading map after the agent applies changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [host, result]
+  );
 
   const propose = async () => {
     if (!instruction.trim()) return;
@@ -80,49 +127,68 @@ export function AgentActSection({
 
   const applyOp = (op: AgentOperation, i: number) => {
     const { message, jumpToSceneId } = applyAgentOperation(host, op);
-    setDone((d) => ({ ...d, [i]: message }));
+    setDone(d => ({ ...d, [i]: message }));
     if (jumpToSceneId) onJumpTo(jumpToSceneId);
   };
 
   return (
-    <View style={styles.root} testID="ai-agent-section">
+    <View style={styles.root} testID='ai-agent-section'>
       <Text style={styles.heading}>{l.heading}</Text>
       <Text style={styles.blurb}>{l.blurb}</Text>
       <View style={styles.inputRow}>
         <TextInput
           style={styles.input}
-          testID="ai-agent-input"
+          testID='ai-agent-input'
           value={instruction}
           onChangeText={setInstruction}
           placeholder={l.placeholder}
           editable={!ai.busy}
           onSubmitEditing={() => void propose()}
-          returnKeyType="go"
+          returnKeyType='go'
         />
-        <AiRunButton label={l.propose} busy={ai.busy} disabled={!ai.available || !instruction.trim()} onPress={() => void propose()} testID="ai-agent-propose" />
+        <AiRunButton
+          label={l.propose}
+          busy={ai.busy}
+          disabled={!ai.available || !instruction.trim()}
+          onPress={() => void propose()}
+          testID='ai-agent-propose'
+        />
       </View>
       <AiNotices ai={ai} showTestBanner={false} />
       {result ? (
-        <View style={styles.result} testID="ai-agent-result">
-          <Text style={styles.message} testID="ai-agent-message">
+        <View style={styles.result} testID='ai-agent-result'>
+          <Text style={styles.message} testID='ai-agent-message'>
             {result.message}
           </Text>
           {result.operations.length === 0 ? (
             <Text style={styles.empty}>{l.noActions}</Text>
           ) : (
             result.operations.map((op, i) => (
-              <View key={i} style={styles.op} testID="ai-agent-op">
+              <View key={i} style={styles.op} testID='ai-agent-op'>
                 <Text style={styles.opText}>
-                  {op.kind === 'comment' ? describe(op).replace(op.sceneId, headingOf.get(op.sceneId) ?? op.sceneId) : describe(op)}
-                  {done[i] ? <Text style={styles.opDone} testID="ai-agent-op-done">{`  ✓ ${done[i]}`}</Text> : null}
+                  {op.kind === 'comment'
+                    ? describe(op).replace(
+                        op.sceneId,
+                        headingOf.get(op.sceneId) ?? op.sceneId
+                      )
+                    : describe(op)}
+                  {done[i] ? (
+                    <Text
+                      style={styles.opDone}
+                      testID='ai-agent-op-done'
+                    >{`  ✓ ${done[i]}`}</Text>
+                  ) : null}
                 </Text>
                 <Pressable
-                  accessibilityRole="button"
+                  accessibilityRole='button'
                   accessibilityLabel={l.apply}
                   disabled={!!done[i]}
-                  testID="ai-agent-op-apply"
+                  testID='ai-agent-op-apply'
                   onPress={() => applyOp(op, i)}
-                  style={[styles.applyBtn, done[i] ? styles.applyDisabled : null]}
+                  style={[
+                    styles.applyBtn,
+                    done[i] ? styles.applyDisabled : null,
+                  ]}
                 >
                   <Text style={styles.applyText}>{l.apply}</Text>
                 </Pressable>

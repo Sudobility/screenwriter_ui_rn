@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, PixelRatio, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Image,
+  PixelRatio,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { Spinner } from '@sudobility/components-rn';
 import Svg, { Path } from 'react-native-svg';
 
@@ -21,13 +29,58 @@ const DEFAULT_LABELS: ImageTileLabels = {
 };
 
 const styles = StyleSheet.create({
-  box: { position: 'relative', width: '100%', aspectRatio: 3 / 4, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 8, backgroundColor: '#f1f5f9' },
+  box: {
+    position: 'relative',
+    width: '100%',
+    aspectRatio: 3 / 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+  },
   selectedBox: { borderWidth: 2, borderColor: '#2563eb' },
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, height: '100%', width: '100%' },
-  caption: { position: 'absolute', bottom: 6, left: 6, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 6, paddingVertical: 2 },
+  fill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '100%',
+    width: '100%',
+  },
+  caption: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
+    borderRadius: 4,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
   captionText: { fontSize: 11, fontWeight: '500', color: '#ffffff' },
-  check: { position: 'absolute', left: 8, top: 8, height: 24, width: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#2563eb' },
-  download: { position: 'absolute', right: 8, top: 8, height: 32, width: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.6)' },
+  check: {
+    position: 'absolute',
+    left: 8,
+    top: 8,
+    height: 24,
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: '#2563eb',
+  },
+  download: {
+    position: 'absolute',
+    right: 8,
+    top: 8,
+    height: 32,
+    width: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
   unavailable: { fontSize: 13, color: '#6b7280' },
 });
 
@@ -50,7 +103,11 @@ export function ImageTile({
   labels,
 }: {
   imageId: string;
-  loadThumbnail: (width: number, height: number, dpr: number) => Promise<string>;
+  loadThumbnail: (
+    width: number,
+    height: number,
+    dpr: number
+  ) => Promise<string>;
   alt: string;
   label?: string;
   selected?: boolean;
@@ -71,7 +128,11 @@ export function ImageTile({
     const w = Math.ceil(e.nativeEvent.layout.width);
     const h = Math.ceil(e.nativeEvent.layout.height);
     if (w > 0 && h > 0) {
-      setTileSize((prev) => (w > prev.width || h > prev.height ? { width: Math.max(w, prev.width), height: Math.max(h, prev.height) } : prev));
+      setTileSize(prev =>
+        w > prev.width || h > prev.height
+          ? { width: Math.max(w, prev.width), height: Math.max(h, prev.height) }
+          : prev
+      );
     }
   };
 
@@ -82,7 +143,7 @@ export function ImageTile({
     setError(false);
     loadRef
       .current(tileSize.width, tileSize.height, PixelRatio.get())
-      .then((prepared) => {
+      .then(prepared => {
         if (!cancelled) setUri(prepared);
       })
       .catch(() => {
@@ -97,15 +158,36 @@ export function ImageTile({
   const a11y = onSelect ? (selected ? l.selected : l.select) : l.view;
 
   return (
-    <View onLayout={onLayout} style={[styles.box, selected ? styles.selectedBox : null]}>
+    <View
+      onLayout={onLayout}
+      style={[styles.box, selected ? styles.selectedBox : null]}
+    >
       {uri ? (
         <>
           {activate ? (
-            <Pressable onPress={activate} accessibilityRole="button" accessibilityState={onSelect ? { selected: !!selected } : undefined} accessibilityLabel={a11y} style={styles.fill}>
-              <Image source={{ uri }} accessibilityLabel={alt} resizeMode="cover" style={styles.fill} />
+            <Pressable
+              onPress={activate}
+              accessibilityRole='button'
+              accessibilityState={
+                onSelect ? { selected: !!selected } : undefined
+              }
+              accessibilityLabel={a11y}
+              style={styles.fill}
+            >
+              <Image
+                source={{ uri }}
+                accessibilityLabel={alt}
+                resizeMode='cover'
+                style={styles.fill}
+              />
             </Pressable>
           ) : (
-            <Image source={{ uri }} accessibilityLabel={alt} resizeMode="cover" style={styles.fill} />
+            <Image
+              source={{ uri }}
+              accessibilityLabel={alt}
+              resizeMode='cover'
+              style={styles.fill}
+            />
           )}
           {label ? (
             <View style={styles.caption}>
@@ -114,20 +196,56 @@ export function ImageTile({
           ) : null}
           {selected ? (
             <View style={styles.check}>
-              <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={3}>
-                <Path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+              <Svg
+                width={14}
+                height={14}
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='#ffffff'
+                strokeWidth={3}
+              >
+                <Path
+                  d='m5 13 4 4L19 7'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
               </Svg>
             </View>
           ) : null}
           {onDownload ? (
-            <Pressable onPress={onDownload} disabled={downloading} accessibilityRole="button" accessibilityLabel={l.download} style={styles.download}>
+            <Pressable
+              onPress={onDownload}
+              disabled={downloading}
+              accessibilityRole='button'
+              accessibilityLabel={l.download}
+              style={styles.download}
+            >
               {downloading ? (
-                <Spinner size="small" />
+                <Spinner size='small' />
               ) : (
-                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth={2}>
-                  <Path d="M12 3v12" strokeLinecap="round" strokeLinejoin="round" />
-                  <Path d="m7 12 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                  <Path d="M5 21h14" strokeLinecap="round" strokeLinejoin="round" />
+                <Svg
+                  width={16}
+                  height={16}
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='#ffffff'
+                  strokeWidth={2}
+                >
+                  <Path
+                    d='M12 3v12'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                  <Path
+                    d='m7 12 5 5 5-5'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
+                  <Path
+                    d='M5 21h14'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                  />
                 </Svg>
               )}
             </Pressable>
@@ -136,7 +254,7 @@ export function ImageTile({
       ) : error ? (
         <Text style={styles.unavailable}>{l.unavailable}</Text>
       ) : (
-        <Spinner size="default" />
+        <Spinner size='default' />
       )}
     </View>
   );

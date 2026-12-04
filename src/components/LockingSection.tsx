@@ -27,7 +27,7 @@ export interface LockingSectionLabels {
 
 const DEFAULT_LABELS: LockingSectionLabels = {
   heading: 'Locking',
-  scenesLockedAt: (w) => `Scene numbers locked at ${w}`,
+  scenesLockedAt: w => `Scene numbers locked at ${w}`,
   scenesNotLocked: 'Scene numbers are not locked',
   lockScenes: 'Lock scene numbers',
   relockScenes: 'Relock scene numbers',
@@ -43,33 +43,63 @@ const DEFAULT_LABELS: LockingSectionLabels = {
   confirmTitleRelock: 'Lock the A pages?',
   confirmBodyLock:
     'The current page breaks and page numbers are frozen. Later edits will not move them; extra text goes onto A pages.',
-  confirmBodyRelock: 'Every A page becomes a locked page with its current number.',
+  confirmBodyRelock:
+    'Every A page becomes a locked page with its current number.',
   cancel: 'Cancel',
-  errorRun: (id) => `Could not run ${id}.`,
+  errorRun: id => `Could not run ${id}.`,
 };
 
 const when = (ms: number | null) => (ms ? new Date(ms).toLocaleString() : '');
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   block: { gap: 4 },
   status: { fontSize: 14, color: '#111827' },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  btn: { borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: '#ffffff' },
+  btn: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: '#ffffff',
+  },
   btnDisabled: { opacity: 0.4 },
   btnText: { fontSize: 14, color: '#111827' },
   help: { fontSize: 12, color: '#525252' },
   error: { fontSize: 12, color: '#dc2626' },
-  confirm: { borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 6, padding: 12, backgroundColor: '#ffffff', gap: 8 },
+  confirm: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 6,
+    padding: 12,
+    backgroundColor: '#ffffff',
+    gap: 8,
+  },
   confirmTitle: { fontSize: 14, fontWeight: '600', color: '#111827' },
   confirmBody: { fontSize: 14, color: '#374151' },
 });
 
-function Btn({ label, onPress, disabled, testID }: { label: string; onPress(): void; disabled?: boolean; testID?: string }) {
+function Btn({
+  label,
+  onPress,
+  disabled,
+  testID,
+}: {
+  label: string;
+  onPress(): void;
+  disabled?: boolean;
+  testID?: string;
+}) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole='button'
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
@@ -86,14 +116,22 @@ function Btn({ label, onPress, disabled, testID }: { label: string; onPress(): v
  * Scene-number and page locking controls (Page setup panel). Native mirror of the web `LockingSection`;
  * the web `FormModal` confirm becomes an inline confirm panel. Status text comes from `productionState()`.
  */
-export function LockingSection({ host, labels }: { host: ScriptEditorHost; labels?: Partial<LockingSectionLabels> }) {
+export function LockingSection({
+  host,
+  labels,
+}: {
+  host: ScriptEditorHost;
+  labels?: Partial<LockingSectionLabels>;
+}) {
   const l = { ...DEFAULT_LABELS, ...labels };
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const model = host.model;
   const template = model.template();
   const prod = model.productionState();
-  const sceneStyle = template.styles.some((s) => s.id === template.sceneNumbering.styleId)
+  const sceneStyle = template.styles.some(
+    s => s.id === template.sceneNumbering.styleId
+  )
     ? resolveStyle(template, template.sceneNumbering.styleId)
     : null;
   const numbered = sceneStyle?.numbering?.enabled === true;
@@ -104,35 +142,62 @@ export function LockingSection({ host, labels }: { host: ScriptEditorHost; label
   };
 
   return (
-    <View style={styles.root} testID="locking-section">
+    <View style={styles.root} testID='locking-section'>
       <Text style={styles.heading}>{l.heading}</Text>
 
       <View style={styles.block}>
-        <Text style={styles.status} testID="scene-lock-status">
-          {prod.scenesLocked ? l.scenesLockedAt(when(prod.scenesLockedAt)) : l.scenesNotLocked}
+        <Text style={styles.status} testID='scene-lock-status'>
+          {prod.scenesLocked
+            ? l.scenesLockedAt(when(prod.scenesLockedAt))
+            : l.scenesNotLocked}
         </Text>
         <View style={styles.row}>
-          <Btn label={prod.scenesLocked ? l.relockScenes : l.lockScenes} disabled={!numbered} testID="lock-scenes" onPress={() => run('scene.lockNumbers')} />
-          <Btn label={l.unlockScenes} disabled={!prod.scenesLocked} testID="unlock-scenes" onPress={() => run('scene.unlockNumbers')} />
+          <Btn
+            label={prod.scenesLocked ? l.relockScenes : l.lockScenes}
+            disabled={!numbered}
+            testID='lock-scenes'
+            onPress={() => run('scene.lockNumbers')}
+          />
+          <Btn
+            label={l.unlockScenes}
+            disabled={!prod.scenesLocked}
+            testID='unlock-scenes'
+            onPress={() => run('scene.unlockNumbers')}
+          />
         </View>
       </View>
 
       <View style={styles.block}>
-        <Text style={styles.status} testID="page-lock-status">
-          {prod.pagesLocked ? l.pagesLockedAt(when(prod.pagesLockedAt), prod.pageLocks.length) : l.pagesNotLocked}
+        <Text style={styles.status} testID='page-lock-status'>
+          {prod.pagesLocked
+            ? l.pagesLockedAt(when(prod.pagesLockedAt), prod.pageLocks.length)
+            : l.pagesNotLocked}
         </Text>
         <View style={styles.row}>
-          <Btn label={prod.pagesLocked ? l.lockAPages : l.lockPages} testID="lock-pages" onPress={() => setConfirming(true)} />
-          <Btn label={l.unlockPages} disabled={!prod.pagesLocked} testID="unlock-pages" onPress={() => run('page.unlock')} />
+          <Btn
+            label={prod.pagesLocked ? l.lockAPages : l.lockPages}
+            testID='lock-pages'
+            onPress={() => setConfirming(true)}
+          />
+          <Btn
+            label={l.unlockPages}
+            disabled={!prod.pagesLocked}
+            testID='unlock-pages'
+            onPress={() => run('page.unlock')}
+          />
         </View>
         <Text style={styles.help}>{l.pagesHelp}</Text>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       {confirming ? (
-        <View style={styles.confirm} accessibilityRole="alert">
-          <Text style={styles.confirmTitle}>{prod.pagesLocked ? l.confirmTitleRelock : l.confirmTitleLock}</Text>
-          <Text style={styles.confirmBody}>{prod.pagesLocked ? l.confirmBodyRelock : l.confirmBodyLock}</Text>
+        <View style={styles.confirm} accessibilityRole='alert'>
+          <Text style={styles.confirmTitle}>
+            {prod.pagesLocked ? l.confirmTitleRelock : l.confirmTitleLock}
+          </Text>
+          <Text style={styles.confirmBody}>
+            {prod.pagesLocked ? l.confirmBodyRelock : l.confirmBodyLock}
+          </Text>
           <View style={styles.row}>
             <Btn label={l.cancel} onPress={() => setConfirming(false)} />
             <Btn

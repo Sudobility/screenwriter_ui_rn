@@ -26,7 +26,8 @@ export interface VoiceProfileLabels {
 
 const DEFAULT_LABELS: VoiceProfileLabels = {
   heading: 'Voice profile',
-  blurb: (n) => `How this character speaks, from their ${n} line${n === 1 ? '' : 's'} in the script. A reference only — it never changes the script.`,
+  blurb: n =>
+    `How this character speaks, from their ${n} line${n === 1 ? '' : 's'} in the script. A reference only — it never changes the script.`,
   analysing: 'Analysing…',
   noDialogue: 'No dialogue yet',
   generate: 'Generate voice profile',
@@ -35,9 +36,21 @@ const DEFAULT_LABELS: VoiceProfileLabels = {
 
 const styles = StyleSheet.create({
   root: { gap: 8 },
-  heading: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', color: '#737373' },
+  heading: {
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#737373',
+  },
   blurb: { fontSize: 12, color: '#525252' },
-  view: { gap: 6, borderWidth: 1, borderColor: '#e5e7eb', backgroundColor: '#ffffff', borderRadius: 6, padding: 8 },
+  view: {
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+    borderRadius: 6,
+    padding: 8,
+  },
   fieldLabel: { fontSize: 11, fontWeight: '600', color: '#737373' },
   fieldText: { fontSize: 12, color: '#262626' },
 });
@@ -72,29 +85,35 @@ export function VoiceProfileBox({
   };
 
   return (
-    <View style={styles.root} testID="voice-profile-box">
+    <View style={styles.root} testID='voice-profile-box'>
       <Text style={styles.heading}>{l.heading}</Text>
       <Text style={styles.blurb}>{l.blurb(lineCount)}</Text>
       <AiRunButton
-        label={lineCount === 0 ? l.noDialogue : value ? l.regenerate : l.generate}
+        label={
+          lineCount === 0 ? l.noDialogue : value ? l.regenerate : l.generate
+        }
         busyLabel={l.analysing}
         busy={ai.busy}
         disabled={!ai.available || lineCount === 0}
         onPress={() => void generate()}
-        testID="voice-profile-generate"
+        testID='voice-profile-generate'
       />
       <AiNotices ai={ai} showTestBanner={false} />
       {value ? (
-        <View style={styles.view} testID="voice-profile-view">
-          {FIELDS.map((f) =>
+        <View style={styles.view} testID='voice-profile-view'>
+          {FIELDS.map(f =>
             value[f.key] ? (
               <View key={f.key}>
                 <Text style={styles.fieldLabel}>{f.label}</Text>
-                <Text style={styles.fieldText} testID={`voice-profile-${f.key}`} selectable>
+                <Text
+                  style={styles.fieldText}
+                  testID={`voice-profile-${f.key}`}
+                  selectable
+                >
                   {value[f.key]}
                 </Text>
               </View>
-            ) : null,
+            ) : null
           )}
         </View>
       ) : null}

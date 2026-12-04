@@ -28,6 +28,14 @@ export interface FindNav {
  * Catalog surface (entity name/aliases/description, character skeletons, visual-sheet appearance notes,
  * production & storyboard image captions, the Story record and subplots, and notes).
  */
-export function createProviders(host: ScriptEditorHost, nav: FindNav): SearchProvider[] {
-  return [createTitlePageProvider(host, nav), createScriptProvider(host, nav), createSynopsisProvider(host, nav), createEntityProvider(host, nav)];
+export function createProviders(
+  host: ScriptEditorHost,
+  nav: FindNav
+): SearchProvider[] {
+  return [
+    createTitlePageProvider(host, nav),
+    createScriptProvider(host, nav),
+    createSynopsisProvider(host, nav),
+    createEntityProvider(host, nav),
+  ];
 }

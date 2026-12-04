@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FormModal } from '@sudobility/components-rn';
 import type { ExportFormatId } from '@sudobility/screenwriter_types';
-import { useImportExport, type ExportOutcome } from '@sudobility/screenwriter_lib';
+import {
+  useImportExport,
+  type ExportOutcome,
+} from '@sudobility/screenwriter_lib';
 import { ConversionReportView } from './ConversionReportView';
 
 const FALLBACK: { id: ExportFormatId; label: string }[] = [
@@ -10,20 +13,53 @@ const FALLBACK: { id: ExportFormatId; label: string }[] = [
   { id: 'fdx' as ExportFormatId, label: 'Final Draft FDX' },
   { id: 'json' as ExportFormatId, label: 'Backup (JSON)' },
 ];
-const LABELS: Record<string, string> = { fountain: 'Fountain (.fountain)', fdx: 'Final Draft (.fdx)', json: 'Backup (JSON)' };
+const LABELS: Record<string, string> = {
+  fountain: 'Fountain (.fountain)',
+  fdx: 'Final Draft (.fdx)',
+  json: 'Backup (JSON)',
+};
 
 /** The byte-sink is a platform concern on native (no browser download) — the app writes/shares the file. */
-export type DownloadBytes = (filename: string, mimeType: string, bytes: Uint8Array) => void;
-export type DescribeError = (error: unknown) => { message: string; issues?: string[]; code?: string };
+export type DownloadBytes = (
+  filename: string,
+  mimeType: string,
+  bytes: Uint8Array
+) => void;
+export type DescribeError = (error: unknown) => {
+  message: string;
+  issues?: string[];
+  code?: string;
+};
 
-const defaultDescribe: DescribeError = (e) => ({ message: e instanceof Error ? e.message : String(e) });
+const defaultDescribe: DescribeError = e => ({
+  message: e instanceof Error ? e.message : String(e),
+});
 
 const styles = StyleSheet.create({
   root: { gap: 6 },
-  trigger: { alignSelf: 'flex-start', borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#ffffff' },
+  trigger: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#ffffff',
+  },
   triggerText: { fontSize: 13, color: '#111827' },
-  menu: { borderWidth: 1, borderColor: '#d4d4d4', borderRadius: 6, backgroundColor: '#ffffff', overflow: 'hidden' },
-  item: { paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#f0f0f0' },
+  menu: {
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 6,
+    backgroundColor: '#ffffff',
+    overflow: 'hidden',
+  },
+  item: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#f0f0f0',
+  },
   itemFirst: { borderTopWidth: 0 },
   itemText: { fontSize: 13, color: '#111827' },
   done: { fontSize: 12, color: '#15803d' },
@@ -47,15 +83,21 @@ export function ExportMenu({
   onDownload: DownloadBytes;
   describeError?: DescribeError;
 }) {
-  const { formats, exporting, exportDocument, error, clearError } = useImportExport();
+  const { formats, exporting, exportDocument, error, clearError } =
+    useImportExport();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<ExportOutcome | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
   const items: { id: ExportFormatId; label: string }[] =
     formats.length > 0
-      ? formats.filter((f) => f.canExport).map((f) => ({ id: f.id as ExportFormatId, label: LABELS[f.id] ?? f.label }))
-      : FALLBACK.map((f) => ({ ...f, label: LABELS[f.id] ?? f.label }));
+      ? formats
+          .filter(f => f.canExport)
+          .map(f => ({
+            id: f.id as ExportFormatId,
+            label: LABELS[f.id] ?? f.label,
+          }))
+      : FALLBACK.map(f => ({ ...f, label: LABELS[f.id] ?? f.label }));
 
   const save = (o: ExportOutcome) => {
     onDownload(o.filename, o.mimeType, o.bytes);
@@ -77,19 +119,31 @@ export function ExportMenu({
 
   return (
     <View style={styles.root}>
-      <Pressable style={styles.trigger} testID="export-button" disabled={exporting} onPress={() => setOpen((o) => !o)}>
-        <Text style={styles.triggerText}>{exporting ? 'Exporting…' : 'Export'}</Text>
+      <Pressable
+        style={styles.trigger}
+        testID='export-button'
+        disabled={exporting}
+        onPress={() => setOpen(o => !o)}
+      >
+        <Text style={styles.triggerText}>
+          {exporting ? 'Exporting…' : 'Export'}
+        </Text>
       </Pressable>
       {open ? (
-        <View style={styles.menu} testID="export-menu">
+        <View style={styles.menu} testID='export-menu'>
           {items.map((i, idx) => (
-            <Pressable key={i.id} style={[styles.item, idx === 0 ? styles.itemFirst : null]} testID={`export-${i.id}`} onPress={() => void choose(i.id)}>
+            <Pressable
+              key={i.id}
+              style={[styles.item, idx === 0 ? styles.itemFirst : null]}
+              testID={`export-${i.id}`}
+              onPress={() => void choose(i.id)}
+            >
               <Text style={styles.itemText}>{i.label}</Text>
             </Pressable>
           ))}
           <Pressable
             style={styles.item}
-            testID="export-pdf"
+            testID='export-pdf'
             onPress={() => {
               setOpen(false);
               onPrint();
@@ -100,12 +154,12 @@ export function ExportMenu({
         </View>
       ) : null}
       {done ? (
-        <Text style={styles.done} testID="export-done">
+        <Text style={styles.done} testID='export-done'>
           {done}
         </Text>
       ) : null}
       {err ? (
-        <View testID="export-error">
+        <View testID='export-error'>
           <Text style={styles.error}>{err.message}</Text>
           <Pressable onPress={clearError}>
             <Text style={styles.dismiss}>Dismiss</Text>
@@ -114,11 +168,21 @@ export function ExportMenu({
       ) : null}
       <FormModal
         visible={!!pending}
-        title={pending ? `Export to ${pending.format.toUpperCase()}: some features are not kept` : ''}
+        title={
+          pending
+            ? `Export to ${pending.format.toUpperCase()}: some features are not kept`
+            : ''
+        }
         onClose={() => setPending(null)}
         actions={[
-          { label: 'Cancel', onPress: () => setPending(null), variant: 'ghost' },
-          ...(pending ? [{ label: 'Download anyway', onPress: () => save(pending) }] : []),
+          {
+            label: 'Cancel',
+            onPress: () => setPending(null),
+            variant: 'ghost',
+          },
+          ...(pending
+            ? [{ label: 'Download anyway', onPress: () => save(pending) }]
+            : []),
         ]}
       >
         {pending ? <ConversionReportView report={pending.report} /> : null}
